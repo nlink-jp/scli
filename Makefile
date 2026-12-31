@@ -22,7 +22,7 @@ PLATFORMS := \
 ## build: Build for the current platform
 build:
 	@mkdir -p dist
-	go build $(LDFLAGS) -o dist/$(BINARY_NAME) .
+	go build -trimpath $(LDFLAGS) -o dist/$(BINARY_NAME) .
 	@scripts/codesign-darwin.sh dist/$(BINARY_NAME) "$(CODESIGN_IDENTITY)"
 
 ## build-all: Cross-compile for all target platforms
@@ -31,10 +31,10 @@ build:
 # Windows: CGO_ENABLED=0 for cross-compilation; keychain unavailable in cross-compiled binaries
 build-all:
 	@mkdir -p dist
-	CGO_ENABLED=1 GOOS=darwin  GOARCH=arm64 go build $(LDFLAGS) -o dist/$(BINARY_NAME)-darwin-arm64 .
-	CGO_ENABLED=0 GOOS=linux   GOARCH=amd64 go build $(LDFLAGS) -o dist/$(BINARY_NAME)-linux-amd64 .
-	CGO_ENABLED=0 GOOS=linux   GOARCH=arm64 go build $(LDFLAGS) -o dist/$(BINARY_NAME)-linux-arm64 .
-	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build $(LDFLAGS) -o dist/$(BINARY_NAME)-windows-amd64.exe .
+	CGO_ENABLED=1 GOOS=darwin  GOARCH=arm64 go build -trimpath $(LDFLAGS) -o dist/$(BINARY_NAME)-darwin-arm64 .
+	CGO_ENABLED=0 GOOS=linux   GOARCH=amd64 go build -trimpath $(LDFLAGS) -o dist/$(BINARY_NAME)-linux-amd64 .
+	CGO_ENABLED=0 GOOS=linux   GOARCH=arm64 go build -trimpath $(LDFLAGS) -o dist/$(BINARY_NAME)-linux-arm64 .
+	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath $(LDFLAGS) -o dist/$(BINARY_NAME)-windows-amd64.exe .
 	@scripts/codesign-darwin.sh dist/$(BINARY_NAME)-darwin-arm64 "$(CODESIGN_IDENTITY)" "$(BINARY_NAME)"
 
 ## test: Run the full test suite
@@ -131,6 +131,7 @@ verify-release:
 		if [ "$$got" != "$$want" ]; then \
 			echo "verify-release: FAIL — $$f holds $$got; expected $$want"; exit 1; fi; \
 	done
+	@scripts/verify-build-paths.py "dist" "$(VERSION)"
 	@echo "verify-release: OK ($(VERSION), notarized, unpacks, runs, reports its version, clean linux archives)"
 
 ## clean: Remove build artifacts
